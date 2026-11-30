@@ -1,0 +1,79 @@
+<%- include('../partials/header') %>
+<header class="page-head split">
+  <div>
+    <h1>Reports</h1>
+    <p class="muted">Built from the data mart (star schema).
+      <% if (last) { %>Last refreshed <%= fmtDateTime(last.refreshed_at) %> (<%= last.fact_rows %> fact rows).<% } %></p>
+  </div>
+  <form method="POST" action="/admin/reports/refresh">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button class="btn btn-primary">Refresh data mart</button>
+  </form>
+</header>
+
+<section class="stat-grid">
+  <div class="stat"><span class="stat-num"><%= totals.registrations %></span><span>Registrations (all time)</span></div>
+  <div class="stat"><span class="stat-num"><%= totals.active %></span><span>Holding a seat</span></div>
+  <div class="stat"><span class="stat-num"><%= totals.attended %></span><span>Attended</span></div>
+  <div class="stat"><span class="stat-num"><%= totals.waitlisted %></span><span>Waitlisted</span></div>
+  <div class="stat"><span class="stat-num"><%= totals.cancelled %></span><span>Cancelled</span></div>
+  <div class="stat"><span class="stat-num"><%= peso(totals.revenue) %></span><span>Revenue collected<br><small class="muted"><%= peso(totals.refunded) %> refunded</small></span></div>
+</section>
+
+<h2 class="section-title">Registrations and revenue per event</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Event</th><th>Venue</th><th>Category</th><th>Status</th><th>Fill</th><th>Seats</th><th>Attended</th><th>Waitlist</th><th>Revenue</th></tr></thead>
+  <tbody>
+  <% perEvent.forEach(function (e) { %>
+    <tr>
+      <td><strong><%= e.title %></strong></td>
+      <td><%= e.venue_name %></td>
+      <td><%= e.category_name %></td>
+      <td><span class="pill pill-<%= e.event_status %>"><%= e.event_status %></span></td>
+      <td class="fill-cell"><div class="bar"><span style="width: <%= Math.min(100, Number(e.fill_pct)) %>%"></span></div><small><%= e.fill_pct %>%</small></td>
+      <td><%= e.active %> / <%= e.capacity %></td>
+      <td><%= e.attended %></td>
+      <td><%= e.waitlisted %></td>
+      <td><%= peso(e.revenue) %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+
+<div class="two-col">
+  <div>
+    <h2 class="section-title">By category</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Category</th><th>Events</th><th>Seats</th><th>Revenue</th></tr></thead>
+      <tbody><% byCategory.forEach(function (c) { %>
+        <tr><td><%= c.category_name %></td><td><%= c.events %></td><td><%= c.active %></td><td><%= peso(c.revenue) %></td></tr>
+      <% }) %></tbody>
+    </table></div>
+  </div>
+  <div>
+    <h2 class="section-title">By venue</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Venue</th><th>Events</th><th>Seats</th><th>Revenue</th></tr></thead>
+      <tbody><% byVenue.forEach(function (v) { %>
+        <tr><td><%= v.venue_name %></td><td><%= v.events %></td><td><%= v.active %></td><td><%= peso(v.revenue) %></td></tr>
+      <% }) %></tbody>
+    </table></div>
+  </div>
+</div>
+
+<h2 class="section-title">Registrations by month</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Month</th><th>Registrations</th><th></th></tr></thead>
+  <tbody>
+  <% var maxM = Math.max.apply(null, byMonth.map(function (m) { return m.registrations; }).concat([1])); %>
+  <% byMonth.forEach(function (m) { %>
+    <tr><td><%= m.month_name %> <%= m.year_num %></td><td><%= m.registrations %></td>
+      <td class="fill-cell"><div class="bar"><span style="width: <%= Math.round(100 * m.registrations / maxM) %>%"></span></div></td></tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/footer') %>

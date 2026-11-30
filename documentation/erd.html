@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EVENTRA - Crow's Foot ERD</title>
+  <style>
+    body { font-family: system-ui, Segoe UI, Arial, sans-serif; margin: 1.5rem; background: #fff; color: #111; }
+    h1 { margin: 0 0 .25rem; }
+    p { margin: 0 0 1rem; color: #444; }
+    .mermaid { text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>EVENTRA - Entity Relationship Diagram (Crow's Foot)</h1>
+  <p>Generated from database/schema.sql. PK = primary key, FK = foreign key, UK = unique key.</p>
+  <pre class="mermaid">
+erDiagram
+    ROLES ||--o{ USERS : "has"
+    USERS ||--o{ RESERVATIONS : "requests"
+    USERS |o--o{ RESERVATIONS : "reviews"
+    VENUES ||--o{ RESERVATIONS : "is booked in"
+    RESERVATIONS ||--o| EVENTS : "hosts"
+    CATEGORIES ||--o{ EVENTS : "classifies"
+    USERS ||--o{ EVENTS : "creates"
+    EVENTS ||--o{ REGISTRATIONS : "receives"
+    USERS ||--o{ REGISTRATIONS : "makes"
+    USERS |o--o{ REGISTRATIONS : "checks in"
+    REGISTRATIONS ||--o{ PAYMENTS : "is paid by"
+    USERS |o--o{ AUDIT_LOGS : "performs"
+
+    ROLES {
+        tinyint role_id PK
+        varchar role_name UK
+    }
+    USERS {
+        int user_id PK
+        tinyint role_id FK
+        varchar first_name
+        varchar last_name
+        varchar email UK
+        varchar password_hash
+        varchar phone
+        boolean is_active
+        timestamp created_at
+    }
+    CATEGORIES {
+        smallint category_id PK
+        varchar name UK
+        varchar description
+    }
+    VENUES {
+        int venue_id PK
+        varchar name UK
+        varchar address
+        varchar city
+        int capacity
+        boolean is_active
+    }
+    RESERVATIONS {
+        int reservation_id PK
+        int venue_id FK
+        int requested_by FK
+        int reviewed_by FK
+        datetime start_datetime
+        datetime end_datetime
+        enum status
+        varchar purpose
+        timestamp created_at
+    }
+    EVENTS {
+        int event_id PK
+        int reservation_id FK, UK
+        smallint category_id FK
+        int created_by FK
+        varchar title
+        text description
+        int capacity
+        decimal price
+        datetime registration_deadline
+        enum status
+        timestamp created_at
+    }
+    REGISTRATIONS {
+        int registration_id PK
+        int event_id FK
+        int user_id FK
+        enum status
+        datetime registered_at
+        datetime cancelled_at
+        datetime checked_in_at
+        int checked_in_by FK
+    }
+    PAYMENTS {
+        int payment_id PK
+        int registration_id FK
+        decimal amount
+        enum method
+        enum status
+        varchar reference_no UK
+        datetime paid_at
+        timestamp created_at
+    }
+    AUDIT_LOGS {
+        bigint log_id PK
+        int user_id FK
+        varchar action
+        varchar table_name
+        int record_id
+        varchar details
+        timestamp created_at
+    }
+  </pre>
+
+  <h1 style="margin-top:3rem">Data mart - Star schema</h1>
+  <p>Built by sp_refresh_data_mart(); the Reports page reads only these tables.</p>
+  <pre class="mermaid">
+erDiagram
+    DIM_DATE ||--o{ FACT_REGISTRATIONS : "registered on"
+    DIM_EVENT ||--o{ FACT_REGISTRATIONS : "for event"
+    DIM_VENUE ||--o{ FACT_REGISTRATIONS : "held at"
+    DIM_CATEGORY ||--o{ FACT_REGISTRATIONS : "of type"
+    DIM_DATE ||--o{ DIM_EVENT : "starts on"
+    DIM_VENUE ||--o{ DIM_EVENT : "hosts"
+    DIM_CATEGORY ||--o{ DIM_EVENT : "classifies"
+
+    FACT_REGISTRATIONS {
+        int registration_key PK
+        int date_key FK
+        int event_key FK
+        int venue_key FK
+        int category_key FK
+        varchar reg_status
+        tinyint is_active
+        tinyint is_attended
+        tinyint is_waitlisted
+        tinyint is_cancelled
+        decimal amount_paid
+        decimal amount_refunded
+    }
+    DIM_DATE {
+        int date_key PK
+        date full_date
+        smallint year_num
+        tinyint quarter_num
+        tinyint month_num
+        varchar month_name
+        tinyint day_num
+        varchar weekday_name
+        boolean is_weekend
+    }
+    DIM_EVENT {
+        int event_key PK
+        varchar title
+        varchar event_status
+        decimal price
+        int capacity
+        int start_date_key FK
+        int venue_key FK
+        int category_key FK
+    }
+    DIM_VENUE {
+        int venue_key PK
+        varchar venue_name
+        varchar city
+        int capacity
+    }
+    DIM_CATEGORY {
+        int category_key PK
+        varchar category_name
+    }
+  </pre>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+  </script>
+</body>
+</html>

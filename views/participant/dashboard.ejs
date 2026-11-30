@@ -1,0 +1,8 @@
+<%- include('../partials/header') %>
+<header class="page-head"><h1>Hello, <%= user.firstName %></h1><p class="muted">Your registrations</p></header>
+<section class="stat-grid">
+  <div class="stat"><span class="stat-num"><%= stats.myConfirmed %></span><span>Confirmed registrations</span></div>
+  <div class="stat"><span class="stat-num"><%= stats.myWaitlisted %></span><span>On a waitlist</span></div>
+  <div class="stat"><span class="stat-num"><%= stats.openEvents %></span><span>Events open for sign-up</span></div>
+</section>
+<%- include('../partials/footer') %>

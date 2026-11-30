@@ -1,0 +1,9 @@
+<%- include('../partials/header') %>
+<header class="page-head"><h1>Admin dashboard</h1><p class="muted">System overview</p></header>
+<section class="stat-grid">
+  <div class="stat"><span class="stat-num"><%= stats.users %></span><span>Users</span></div>
+  <div class="stat"><span class="stat-num"><%= stats.events %></span><span>Events</span></div>
+  <div class="stat"><span class="stat-num"><%= stats.pendingReservations %></span><span>Pending venue reservations</span></div>
+  <div class="stat"><span class="stat-num"><%= stats.registrations %></span><span>Active registrations</span></div>
+</section>
+<%- include('../partials/footer') %>

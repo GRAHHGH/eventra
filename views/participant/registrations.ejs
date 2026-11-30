@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<header class="page-head"><h1>My registrations</h1><p class="muted">Your events, waitlists and payments</p></header>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Event</th><th>When / where</th><th>Status</th><th>Payment</th><th></th></tr></thead>
+  <tbody>
+  <% if (!registrations.length) { %><tr><td colspan="5" class="muted center">You have not registered for anything yet. <a href="/events">Browse events</a></td></tr><% } %>
+  <% registrations.forEach(function (r) { %>
+    <tr>
+      <td><a href="/events/<%= r.event_id %>"><strong><%= r.event_title %></strong></a></td>
+      <td><%= fmtDateTime(r.start_datetime) %><br><span class="muted"><%= r.venue_name %></span></td>
+      <td><span class="pill pill-<%= r.reg_status %>"><%= r.reg_status %></span>
+        <% if (r.reg_status === 'waitlisted') { %><br><span class="muted">position #<%= r.waitlist_position %></span><% } %></td>
+      <td>
+        <% if (Number(r.price) === 0) { %><span class="muted">Free</span>
+        <% } else if (r.payment_status) { %><span class="pill pill-<%= r.payment_status %>"><%= r.payment_status %></span> <span class="muted"><%= peso(r.payment_amount) %></span>
+        <% } else { %><span class="muted">-</span><% } %>
+      </td>
+      <td class="actions">
+        <% if (r.reg_status === 'confirmed' && r.payment_status === 'pending') { %>
+          <form method="POST" action="/participant/registrations/<%= r.registration_id %>/pay" class="inline-form flush" data-confirm="Pay <%= peso(r.payment_amount) %> for <%= r.event_title %>?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <select name="method" aria-label="Payment method">
+              <option value="gcash">GCash</option><option value="card">Card</option>
+              <option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option>
+            </select>
+            <button class="btn btn-small btn-primary">Pay</button>
+          </form>
+        <% } %>
+        <% if (r.reg_status === 'confirmed' || r.reg_status === 'waitlisted') { %>
+          <form method="POST" action="/participant/registrations/<%= r.registration_id %>/cancel" data-confirm="Cancel your registration for <%= r.event_title %>?<%= r.payment_status === 'paid' ? ' Your payment will be refunded.' : '' %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn-small btn-danger">Cancel</button>
+          </form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/footer') %>

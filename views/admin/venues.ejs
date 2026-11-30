@@ -1,0 +1,30 @@
+<%- include('../partials/header') %>
+<header class="page-head split">
+  <div><h1>Venues</h1><p class="muted">Places that can be reserved for events</p></div>
+  <a class="btn btn-primary" href="/admin/venues/new">+ New venue</a>
+</header>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Name</th><th>Address</th><th>City</th><th>Capacity</th><th>Reservations</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  <% venues.forEach(function (v) { %>
+    <tr>
+      <td><strong><%= v.name %></strong></td>
+      <td><%= v.address %></td>
+      <td><%= v.city %></td>
+      <td><%= v.capacity %></td>
+      <td><%= v.reservation_count %></td>
+      <td><span class="pill pill-<%= v.is_active ? 'active' : 'inactive' %>"><%= v.is_active ? 'active' : 'inactive' %></span></td>
+      <td class="actions">
+        <a class="btn btn-small btn-light" href="/admin/venues/<%= v.venue_id %>/edit">Edit</a>
+        <form method="POST" action="/admin/venues/<%= v.venue_id %>/toggle" data-confirm="<%= v.is_active ? 'Deactivate this venue? It can no longer be booked.' : 'Activate this venue?' %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-small btn-light"><%= v.is_active ? 'Deactivate' : 'Activate' %></button>
+        </form>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title + ' | EVENTRA' : 'EVENTRA' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="<%= user ? 'with-sidebar' : 'guest' %>">
+<%
+  const nav = {
+    admin: [
+      { href: '/admin/dashboard', label: 'Dashboard' },
+      { href: '/admin/reservations', label: 'Reservations' },
+      { href: '/manage/events', label: 'Events' },
+      { href: '/admin/venues', label: 'Venues' },
+      { href: '/admin/categories', label: 'Categories' },
+      { href: '/admin/users', label: 'Users' },
+      { href: '/admin/reports', label: 'Reports' },
+      { href: '/admin/audit', label: 'Audit log' }
+    ],
+    staff: [
+      { href: '/staff/dashboard', label: 'Dashboard' },
+      { href: '/staff/reservations', label: 'My reservations' },
+      { href: '/manage/events', label: 'My events' },
+      { href: '/events', label: 'Browse events' }
+    ],
+    participant: [
+      { href: '/participant/dashboard', label: 'Dashboard' },
+      { href: '/events', label: 'Browse events' },
+      { href: '/participant/registrations', label: 'My registrations' }
+    ]
+  };
+%>
+<% if (user) { %>
+  <aside class="sidebar">
+    <div class="brand">EVENTRA</div>
+    <nav>
+      <% nav[user.role].forEach(function (item) { %>
+        <a href="<%= item.href %>" class="<%= currentPath.indexOf(item.href) === 0 ? 'active' : '' %>"><%= item.label %></a>
+      <% }) %>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="who">
+        <strong><%= user.firstName %> <%= user.lastName %></strong>
+        <span class="badge badge-<%= user.role %>"><%= user.role %></span>
+      </div>
+      <form method="POST" action="/logout">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-outline btn-block">Log out</button>
+      </form>
+    </div>
+  </aside>
+<% } %>
+<div class="content">
+  <% if (flash) { %>
+    <div class="toast toast-<%= flash.type %>" role="alert"><%= flash.message %></div>
+  <% } %>

@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+<header class="page-head"><h1>Browse events</h1><p class="muted">Upcoming published events</p></header>
+<form method="GET" action="/events" class="inline-form filter-form">
+  <input type="text" name="q" value="<%= q %>" placeholder="Search by title" maxlength="100">
+  <select name="category">
+    <option value="">All categories</option>
+    <% categories.forEach(function (c) { %><option value="<%= c.category_id %>" <%= categoryId === c.category_id ? 'selected' : '' %>><%= c.name %></option><% }) %>
+  </select>
+  <button class="btn btn-primary">Search</button>
+</form>
+<% if (!events.length) { %><p class="muted">No upcoming events match your search.</p><% } %>
+<section class="card-grid">
+  <% events.forEach(function (e) { %>
+    <article class="event-card">
+      <span class="pill pill-cat"><%= e.category_name %></span>
+      <h3><a href="/events/<%= e.event_id %>"><%= e.title %></a></h3>
+      <p class="muted"><%= fmtDateTime(e.start_datetime) %><br><%= e.venue_name %>, <%= e.venue_city %></p>
+      <div class="card-foot">
+        <strong><%= price(e.price) %></strong>
+        <% if (e.seats_left > 0) { %><span class="pill pill-active"><%= e.seats_left %> seats left</span>
+        <% } else { %><span class="pill pill-cancelled">Full - waitlist</span><% } %>
+      </div>
+    </article>
+  <% }) %>
+</section>
+<%- include('../partials/footer') %>

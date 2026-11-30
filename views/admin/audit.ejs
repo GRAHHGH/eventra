@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+<header class="page-head"><h1>Audit log</h1><p class="muted">Most recent 200 changes, recorded automatically by database triggers</p></header>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Table</th><th>Record</th><th>Details</th></tr></thead>
+  <tbody>
+  <% if (!logs.length) { %><tr><td colspan="6" class="muted center">No activity recorded yet.</td></tr><% } %>
+  <% logs.forEach(function (l) { %>
+    <tr>
+      <td class="nowrap"><%= fmtDateTime(l.created_at) %></td>
+      <td><%= l.user_name || 'system' %></td>
+      <td><code><%= l.action %></code></td>
+      <td><%= l.table_name %></td>
+      <td>#<%= l.record_id %></td>
+      <td class="muted"><%= l.details %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/footer') %>

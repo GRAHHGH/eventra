@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<header class="page-head"><h1>Request a venue</h1><p class="muted">An admin will approve or reject your request</p></header>
+<div class="form-card">
+  <% if (errors.length) { %><ul class="error-list"><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul><% } %>
+  <form method="POST" action="/staff/reservations" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label for="venueId">Venue</label>
+    <select id="venueId" name="venueId" required>
+      <option value="">Choose a venue...</option>
+      <% venues.forEach(function (v) { %>
+        <option value="<%= v.venue_id %>" <%= Number(form.venueId) === v.venue_id ? 'selected' : '' %>><%= v.name %> - <%= v.city %> (capacity <%= v.capacity %>)</option>
+      <% }) %>
+    </select>
+    <div class="row">
+      <div><label for="start">Start</label><input type="datetime-local" id="start" name="start" value="<%= form.start || '' %>" required></div>
+      <div><label for="end">End</label><input type="datetime-local" id="end" name="end" value="<%= form.end || '' %>" required></div>
+    </div>
+    <label for="purpose">Purpose</label>
+    <input type="text" id="purpose" name="purpose" value="<%= form.purpose || '' %>" maxlength="255" placeholder="e.g. Annual leadership seminar">
+    <button class="btn btn-primary">Send request</button>
+    <a class="btn btn-light" href="/staff/reservations">Cancel</a>
+  </form>
+</div>
+<%- include('../partials/footer') %>

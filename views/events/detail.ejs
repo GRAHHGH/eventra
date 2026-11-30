@@ -1,0 +1,41 @@
+<%- include('../partials/header') %>
+<header class="page-head split">
+  <div>
+    <span class="pill pill-cat"><%= event.category_name %></span>
+    <h1><%= event.title %></h1>
+    <p class="muted"><span class="pill pill-<%= event.status %>"><%= event.status %></span></p>
+  </div>
+  <a class="btn btn-light" href="/events">Back to events</a>
+</header>
+<div class="detail-grid">
+  <section class="panel">
+    <h3>About this event</h3>
+    <p><%= event.description || 'No description provided.' %></p>
+  </section>
+  <aside class="panel">
+    <dl class="facts">
+      <dt>When</dt><dd><%= fmtDateTime(event.start_datetime) %><br><span class="muted">until <%= fmtDateTime(event.end_datetime) %></span></dd>
+      <dt>Where</dt><dd><%= event.venue_name %><br><span class="muted"><%= event.venue_address %>, <%= event.venue_city %></span></dd>
+      <dt>Price</dt><dd><%= price(event.price) %></dd>
+      <dt>Seats</dt><dd><%= event.taken %> / <%= event.capacity %> taken<% if (event.waitlisted > 0) { %> &middot; <%= event.waitlisted %> waitlisted<% } %></dd>
+      <dt>Register by</dt><dd><%= fmtDateTime(event.registration_deadline) %></dd>
+    </dl>
+    <% if (user.role === 'participant') { %>
+      <% var active = registration && ['confirmed', 'waitlisted', 'attended'].indexOf(registration.reg_status) !== -1; %>
+      <% if (active) { %>
+        <p class="notice">You are <strong><%= registration.reg_status %></strong> for this event.</p>
+        <a class="btn btn-light btn-block" href="/participant/registrations">View my registrations</a>
+      <% } else if (event.status !== 'published') { %>
+        <p class="notice">This event is not open for registration.</p>
+      <% } else if (event.registration_deadline < now) { %>
+        <p class="notice">The registration deadline has passed.</p>
+      <% } else { %>
+        <form method="POST" action="/events/<%= event.event_id %>/register" data-confirm="<%= event.seats_left > 0 ? 'Register for ' + event.title + '?' : 'This event is full. Join the waitlist for ' + event.title + '?' %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-primary btn-block"><%= event.seats_left > 0 ? 'Register now' : 'Join the waitlist' %></button>
+        </form>
+      <% } %>
+    <% } %>
+  </aside>
+</div>
+<%- include('../partials/footer') %>

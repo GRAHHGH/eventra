@@ -1,0 +1,38 @@
+<%- include('../partials/header') %>
+<header class="page-head"><h1>Categories</h1><p class="muted">Event types</p></header>
+<div class="form-card wide">
+  <h3>Add a category</h3>
+  <form method="POST" action="/admin/categories" class="inline-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="text" name="name" placeholder="Name" maxlength="60" required>
+    <input type="text" name="description" placeholder="Description (optional)" maxlength="255">
+    <button class="btn btn-primary">Add</button>
+  </form>
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Name</th><th>Description</th><th>Events</th><th></th></tr></thead>
+  <tbody>
+  <% categories.forEach(function (c) { %>
+    <tr>
+      <td colspan="3">
+        <form method="POST" action="/admin/categories/<%= c.category_id %>" class="inline-form flush">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="text" name="name" value="<%= c.name %>" maxlength="60" required>
+          <input type="text" name="description" value="<%= c.description || '' %>" maxlength="255">
+          <span class="muted nowrap"><%= c.event_count %> event(s)</span>
+          <button class="btn btn-small btn-light">Save</button>
+        </form>
+      </td>
+      <td class="actions">
+        <form method="POST" action="/admin/categories/<%= c.category_id %>/delete" data-confirm="Delete the category '<%= c.name %>'? This cannot be undone.">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-small btn-danger" <%= c.event_count > 0 ? 'disabled title="In use by events"' : '' %>>Delete</button>
+        </form>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/footer') %>

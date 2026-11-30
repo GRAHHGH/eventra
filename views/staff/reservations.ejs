@@ -1,0 +1,32 @@
+<%- include('../partials/header') %>
+<header class="page-head split">
+  <div><h1>My reservations</h1><p class="muted">Venue bookings you requested</p></div>
+  <a class="btn btn-primary" href="/staff/reservations/new">+ Request a venue</a>
+</header>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Venue</th><th>When</th><th>Purpose</th><th>Status</th><th>Event</th><th></th></tr></thead>
+  <tbody>
+  <% if (!reservations.length) { %><tr><td colspan="6" class="muted center">You have not requested any venue yet.</td></tr><% } %>
+  <% reservations.forEach(function (r) { %>
+    <tr>
+      <td><strong><%= r.venue_name %></strong></td>
+      <td class="nowrap"><%= fmtDateTime(r.start_datetime) %><br><span class="muted">to <%= fmtDateTime(r.end_datetime) %></span></td>
+      <td><%= r.purpose || '-' %></td>
+      <td><span class="pill pill-<%= r.status %>"><%= r.status %></span></td>
+      <td><%= r.event_title || '-' %></td>
+      <td class="actions">
+        <% if (r.status === 'approved' && !r.event_id) { %><a class="btn btn-small btn-primary" href="/manage/events/new">Create event</a><% } %>
+        <% if (r.status === 'pending' || (r.status === 'approved' && (!r.event_id || r.event_status === 'cancelled'))) { %>
+          <form method="POST" action="/staff/reservations/<%= r.reservation_id %>/cancel" data-confirm="Cancel this reservation?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn-small btn-danger">Cancel</button>
+          </form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/footer') %>

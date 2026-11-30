@@ -1,0 +1,8 @@
+<%- include('../partials/header') %>
+<header class="page-head"><h1>Staff dashboard</h1><p class="muted">Your events and reservations</p></header>
+<section class="stat-grid">
+  <div class="stat"><span class="stat-num"><%= stats.myEvents %></span><span>Events I created</span></div>
+  <div class="stat"><span class="stat-num"><%= stats.myPending %></span><span>My pending reservations</span></div>
+  <div class="stat"><span class="stat-num"><%= stats.publishedEvents %></span><span>Published events</span></div>
+</section>
+<%- include('../partials/footer') %>

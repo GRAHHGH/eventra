@@ -1,0 +1,38 @@
+<%- include('../partials/header') %>
+<header class="page-head"><h1>Venue reservations</h1><p class="muted">Review requests from staff</p></header>
+<div class="filters">
+  <% [['', 'All'], ['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['cancelled', 'Cancelled']].forEach(function (f) { %>
+    <a class="chip <%= status === f[0] ? 'chip-on' : '' %>" href="/admin/reservations<%= f[0] ? '?status=' + f[0] : '' %>"><%= f[1] %></a>
+  <% }) %>
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Venue</th><th>When</th><th>Requested by</th><th>Purpose</th><th>Event</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  <% if (!reservations.length) { %><tr><td colspan="7" class="muted center">Nothing here.</td></tr><% } %>
+  <% reservations.forEach(function (r) { %>
+    <tr>
+      <td><strong><%= r.venue_name %></strong><br><span class="muted">cap. <%= r.venue_capacity %></span></td>
+      <td class="nowrap"><%= fmtDateTime(r.start_datetime) %><br><span class="muted">to <%= fmtDateTime(r.end_datetime) %></span></td>
+      <td><%= r.requester_name %></td>
+      <td><%= r.purpose || '-' %></td>
+      <td><%= r.event_title || '-' %></td>
+      <td><span class="pill pill-<%= r.status %>"><%= r.status %></span><% if (r.reviewer_name) { %><br><span class="muted">by <%= r.reviewer_name %></span><% } %></td>
+      <td class="actions">
+        <% if (r.status === 'pending') { %>
+          <form method="POST" action="/admin/reservations/<%= r.reservation_id %>/review" data-confirm="Approve this reservation for <%= r.venue_name %>?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="decision" value="approve">
+            <button class="btn btn-small btn-primary">Approve</button>
+          </form>
+          <form method="POST" action="/admin/reservations/<%= r.reservation_id %>/review" data-confirm="Reject this reservation request?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="decision" value="reject">
+            <button class="btn btn-small btn-danger">Reject</button>
+          </form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/footer') %>

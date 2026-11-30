@@ -1,0 +1,47 @@
+<%- include('../partials/header') %>
+<header class="page-head split">
+  <div><h1><%= user.role === 'admin' ? 'All events' : 'My events' %></h1><p class="muted">Create, publish and run events</p></div>
+  <a class="btn btn-primary" href="/manage/events/new">+ New event</a>
+</header>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Event</th><th>When / where</th><th>Seats</th><th>Price</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  <% if (!events.length) { %><tr><td colspan="6" class="muted center">No events yet. Request a venue first, then create an event on it.</td></tr><% } %>
+  <% events.forEach(function (e) { %>
+    <tr>
+      <td><strong><%= e.title %></strong><br><span class="muted"><%= e.category_name %><% if (user.role === 'admin') { %> &middot; by <%= e.creator_name %><% } %></span></td>
+      <td><%= fmtDateTime(e.start_datetime) %><br><span class="muted"><%= e.venue_name %></span></td>
+      <td><%= e.taken %> / <%= e.capacity %><% if (e.waitlisted > 0) { %><br><span class="muted"><%= e.waitlisted %> waitlisted</span><% } %></td>
+      <td><%= price(e.price) %></td>
+      <td><span class="pill pill-<%= e.status %>"><%= e.status %></span></td>
+      <td class="actions">
+        <a class="btn btn-small btn-light" href="/manage/events/<%= e.event_id %>/attendees">Attendees</a>
+        <% if (e.status === 'draft' || e.status === 'published') { %>
+          <a class="btn btn-small btn-light" href="/manage/events/<%= e.event_id %>/edit">Edit</a>
+        <% } %>
+        <% if (e.status === 'draft') { %>
+          <form method="POST" action="/manage/events/<%= e.event_id %>/status" data-confirm="Publish '<%= e.title %>'? Participants will be able to register.">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="publish">
+            <button class="btn btn-small btn-primary">Publish</button>
+          </form>
+        <% } %>
+        <% if (e.status === 'published' && e.end_datetime <= now) { %>
+          <form method="POST" action="/manage/events/<%= e.event_id %>/status" data-confirm="Mark '<%= e.title %>' as completed?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="complete">
+            <button class="btn btn-small btn-primary">Complete</button>
+          </form>
+        <% } %>
+        <% if (e.status === 'draft' || e.status === 'published') { %>
+          <form method="POST" action="/manage/events/<%= e.event_id %>/status" data-confirm="Cancel '<%= e.title %>'? All registrations will be cancelled and payments refunded. This cannot be undone.">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="cancel">
+            <button class="btn btn-small btn-danger">Cancel event</button>
+          </form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/footer') %>

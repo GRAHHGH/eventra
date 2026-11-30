@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<header class="page-head split">
+  <div>
+    <h1><%= event.title %></h1>
+    <p class="muted"><%= fmtDateTime(event.start_datetime) %> &middot; <%= event.venue_name %> &middot;
+      <%= event.taken %> / <%= event.capacity %> seats &middot; <span class="pill pill-<%= event.status %>"><%= event.status %></span></p>
+  </div>
+  <a class="btn btn-light" href="/manage/events">Back</a>
+</header>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Participant</th><th>Email</th><th>Registered</th><th>Status</th><th>Payment</th><th></th></tr></thead>
+  <tbody>
+  <% if (!registrations.length) { %><tr><td colspan="6" class="muted center">No registrations yet.</td></tr><% } %>
+  <% registrations.forEach(function (r) { %>
+    <tr>
+      <td><strong><%= r.user_name %></strong></td>
+      <td><%= r.user_email %></td>
+      <td><%= fmtDateTime(r.registered_at) %></td>
+      <td><span class="pill pill-<%= r.reg_status %>"><%= r.reg_status %></span><% if (r.reg_status === 'waitlisted') { %> <span class="muted">#<%= r.waitlist_position %></span><% } %></td>
+      <td><% if (r.payment_status) { %><span class="pill pill-<%= r.payment_status %>"><%= r.payment_status %></span><% } else { %><span class="muted">-</span><% } %></td>
+      <td class="actions">
+        <% if (r.reg_status === 'confirmed' && event.status === 'published') { %>
+          <form method="POST" action="/manage/registrations/<%= r.registration_id %>/checkin" data-confirm="Check in <%= r.user_name %>?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn-small btn-primary">Check in</button>
+          </form>
+        <% } else if (r.checked_in_at) { %><span class="muted"><%= fmtDateTime(r.checked_in_at) %></span><% } %>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/footer') %>

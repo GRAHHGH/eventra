@@ -1,0 +1,30 @@
+<%- include('../partials/header') %>
+<header class="page-head split">
+  <div><h1>Users</h1><p class="muted">Admins, staff and participants</p></div>
+  <a class="btn btn-primary" href="/admin/users/new">+ New user</a>
+</header>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  <% users.forEach(function (u) { %>
+    <tr>
+      <td><strong><%= u.first_name %> <%= u.last_name %></strong></td>
+      <td><%= u.email %></td>
+      <td><%= u.phone || '-' %></td>
+      <td><span class="badge badge-<%= u.role_name %>"><%= u.role_name %></span></td>
+      <td><span class="pill pill-<%= u.is_active ? 'active' : 'inactive' %>"><%= u.is_active ? 'active' : 'inactive' %></span></td>
+      <td class="actions">
+        <% if (u.user_id !== user.id) { %>
+        <form method="POST" action="/admin/users/<%= u.user_id %>/toggle" data-confirm="<%= u.is_active ? 'Deactivate ' + u.email + '? They will no longer be able to log in.' : 'Activate ' + u.email + '?' %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-small btn-light"><%= u.is_active ? 'Deactivate' : 'Activate' %></button>
+        </form>
+        <% } else { %><span class="muted">(you)</span><% } %>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/footer') %>
