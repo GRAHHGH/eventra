@@ -30,3 +30,15 @@ database/     schema, seed, views, procedures, triggers, data mart, db-reset.js
 documentation/ erd.html, database-design.md
 ```
 Design notes for the defense: `documentation/database-design.md`.
+
+## Setup on another computer
+1. Install Node.js and MySQL 8.x.
+2. In MySQL, create a database and a user for it, for example `eventra`.
+3. Copy `.env.example` to `.env` and fill in your MySQL user, password and a long random `SESSION_SECRET`.
+4. `npm install`
+5. `npm run db:reset` (creates all tables, sample data, views, procedures, triggers and the data mart)
+6. `npm start`, then open http://localhost:3000
+
+`start.ps1` / `stop.ps1` are convenience scripts for the author's Windows setup (MySQL paths are hard-coded); on another PC just run MySQL normally and use `npm start`.
+
+Documents: `documentation/EVENTRA_Technical_Documentation.docx`, `documentation/EVENTRA_Defense.pptx`, `documentation/database-design.md`, `documentation/erd.html`.
